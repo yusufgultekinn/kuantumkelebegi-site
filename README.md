@@ -20,3 +20,7 @@ npx wrangler dev
 ```
 
 `.dev.vars` dosyasına yukarıdaki iki değişkeni yaz.
+
+## Yayın
+
+`main` dalına gönderilen her commit Cloudflare Workers Builds ile otomatik yayınlanır.
