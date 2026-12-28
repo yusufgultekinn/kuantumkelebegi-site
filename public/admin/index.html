@@ -30,6 +30,7 @@
   input[type=text],input[type=password],input[type=date],input[type=url],input[type=email],input[type=tel],textarea{display:block;width:100%;margin-top:8px;padding:14px 16px;border:1.5px solid var(--tul);border-radius:12px;background:#fff;color:var(--gece);font-size:18px}
   input:focus,textarea:focus{border-color:var(--orkide);outline:none}
   textarea{min-height:120px;resize:vertical;line-height:1.6}
+  label input,label textarea{font-weight:400}
   textarea.uzun{min-height:320px}
 
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;border:2px solid var(--murdum);background:var(--murdum);color:#fff;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none}
@@ -111,6 +112,7 @@
     </div>
     <nav class="sekmeler" role="tablist">
       <button role="tab" data-sekme="yazilar" aria-selected="true">Yazılar</button>
+      <button role="tab" data-sekme="kitaplar" aria-selected="false">Kitaplarım</button>
       <button role="tab" data-sekme="kulup" aria-selected="false">Kitap kulübü</button>
       <button role="tab" data-sekme="metinler" aria-selected="false">Sayfa metinleri</button>
       <button role="tab" data-sekme="iletisim" aria-selected="false">İletişim bilgileri</button>
@@ -153,6 +155,20 @@
           <button class="btn" id="yaziKaydet">Yazıyı kaydet ve yayınla</button>
           <button class="btn sil" id="yaziSil">Yazıyı sil</button>
         </div>
+      </div>
+    </section>
+
+    <!-- Kitaplarım -->
+    <section data-bolum="kitaplar" class="gizli">
+      <div class="baslik"><h2>Kitaplarım</h2></div>
+      <p class="aciklama">Ana sayfadaki "Kitaplarım" bölümü. Yeni kitap ekleyebilir, linkleri ve kapakları değiştirebilirsin.</p>
+      <div class="kart">
+        <label>Bölüm başlığı<input type="text" data-yol="books.title"></label>
+        <label>Kısa açıklama<textarea data-yol="books.intro"></textarea></label>
+      </div>
+      <div class="kart">
+        <div class="baslik"><h3>Kitaplar</h3><button class="btn kucuk" id="kitapEkle" type="button">Kitap ekle</button></div>
+        <div id="kitaplar"></div>
       </div>
     </section>
 
@@ -285,7 +301,7 @@ async function yukle() {
 function sekme(ad) {
   $$("[data-sekme]").forEach((b) => b.setAttribute("aria-selected", b.dataset.sekme === ad));
   $$("[data-bolum]").forEach((s) => s.classList.toggle("gizli", s.dataset.bolum !== ad));
-  $("#kaydetBar").classList.toggle("gizli", !["kulup", "metinler", "iletisim"].includes(ad));
+  $("#kaydetBar").classList.toggle("gizli", !["kitaplar", "kulup", "metinler", "iletisim"].includes(ad));
   window.scrollTo(0, 0);
 }
 $$("[data-sekme]").forEach((b) => b.addEventListener("click", () => sekme(b.dataset.sekme)));
@@ -306,7 +322,7 @@ function formDoldur() {
     el.value = Array.isArray(v) ? v.join(el.dataset.tur === "satir" ? "\n" : "\n\n") : v ?? "";
   });
   $("#heroFotoOn").src = SITE.hero?.photo || "";
-  hizmetCiz(); bulusmaCiz();
+  hizmetCiz(); bulusmaCiz(); kitapCiz();
 }
 function formTopla() {
   $$("[data-yol]").forEach((el) => {
@@ -314,6 +330,8 @@ function formTopla() {
     koy(SITE, el.dataset.yol, t === "paragraf" ? paragraflar(el.value) : t === "satir" ? satirlar(el.value) : el.value.trim());
   });
   SITE.services.items = $$("#hizmetler .grup").map((g) => ({ title: $("[name=t]", g).value.trim(), text: $("[name=x]", g).value.trim() })).filter((x) => x.title);
+  SITE.books = SITE.books || {};
+  SITE.books.items = $$("#kitaplar .grup").map((g) => ({ title: $("[name=t]", g).value.trim(), cover: g.dataset.kapak || "", detail: $("[name=d]", g).value.trim(), text: $("[name=x]", g).value.trim(), buyUrl: $("[name=s]", g).value.trim(), storeUrl: $("[name=k]", g).value.trim() })).filter((x) => x.title);
   SITE.club.meetings = $$("#bulusmalar .grup").map((g) => ({ label: $("[name=l]", g).value.trim(), book: $("[name=b]", g).value.trim(), text: $("[name=x]", g).value.trim(), detail: $("[name=d]", g).value.trim() })).filter((x) => x.book || x.text);
 }
 
@@ -331,6 +349,31 @@ function hizmetEkle(h = {}) {
   grupKaldirBagla(g); $("#hizmetler").appendChild(g);
 }
 $("#hizmetEkle").addEventListener("click", () => hizmetEkle());
+
+function kitapCiz() { $("#kitaplar").innerHTML = ""; (SITE.books?.items || []).forEach((b) => kitapEkle(b)); }
+function kitapEkle(b = {}, basa) {
+  const g = document.createElement("div"); g.className = "grup"; g.dataset.kapak = b.cover || "";
+  g.innerHTML = `<button class="btn sil kucuk kaldir" type="button">Kaldır</button>
+    <label>Kitap adı<input type="text" name="t"></label>
+    <label>Kapak görseli</label>
+    <div class="gorsel"><img alt="" name="on"><input type="file" accept="image/jpeg,image/png,image/webp" name="f"></div>
+    <label>Bilgi satırı <small>Örnek: Kolektif, editör Kemal Oruç. Kitapyurdu Doğrudan Yayıncılık, 2026, 214 sayfa</small><input type="text" name="d"></label>
+    <label>Tanıtım<textarea name="x"></textarea></label>
+    <label>Shopier linki <small>"İmzalı satın al" butonu buraya gider.</small><input type="url" name="s"></label>
+    <label>Kitapyurdu linki <small>"Kitapyurdu'nda incele" butonu buraya gider.</small><input type="url" name="k"></label>`;
+  $("[name=t]", g).value = b.title || ""; $("[name=d]", g).value = b.detail || ""; $("[name=x]", g).value = b.text || "";
+  $("[name=s]", g).value = b.buyUrl || ""; $("[name=k]", g).value = b.storeUrl || "";
+  const on = $("[name=on]", g); on.src = b.cover || ""; on.classList.toggle("gizli", !b.cover);
+  $("[name=f]", g).addEventListener("change", async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const url = await gorselYukle(f); g.dataset.kapak = url; on.src = url; on.classList.remove("gizli"); toast("Kapak yüklendi. Kaydetmeyi unutma."); }
+    catch (err) { toast(err.message, true); }
+    e.target.value = "";
+  });
+  grupKaldirBagla(g);
+  basa ? $("#kitaplar").prepend(g) : $("#kitaplar").appendChild(g);
+}
+$("#kitapEkle").addEventListener("click", () => kitapEkle({}, true));
 
 function bulusmaCiz() { $("#bulusmalar").innerHTML = ""; (SITE.club?.meetings || []).forEach((m) => bulusmaEkle(m)); }
 function bulusmaEkle(m = { label: "Sıradaki buluşmamız" }, basa) {

@@ -184,3 +184,27 @@
 
 .bulusmalar{display:grid;gap:18px}
 .makale .kapak{margin-top:36px;width:100%;border-radius:24px}
+
+/* Kitaplarım */
+.kitaplar{padding:112px 0;background:var(--sis)}
+.kitaplar .giris{margin-top:20px;font-size:20px;max-width:36em}
+.kitap-listesi{margin-top:56px;display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.kitap{display:grid;grid-template-columns:180px 1fr;gap:28px;align-items:start}
+.kitap img{width:180px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 18px 40px -18px rgba(43,21,48,.55);background:var(--tul)}
+.kitap h3{font-family:var(--serif);font-weight:700;font-size:38px;line-height:1.05;color:var(--murdum)}
+.kitap .detay{margin-top:8px;font-size:15px;font-weight:700;color:var(--orkide)}
+.kitap p{margin-top:14px;font-size:18px}
+.kitap-eylem{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
+.kitap-eylem .btn{min-height:48px;font-size:16px;padding:0 20px}
+@media (max-width:900px){
+  .kitaplar{padding:80px 0}
+  .kitap-listesi{grid-template-columns:1fr;gap:48px}
+  .kitap{grid-template-columns:120px 1fr;gap:20px}
+  .kitap img{width:120px}
+  .kitap h3{font-size:32px}
+}
+@media (max-width:480px){
+  .kitap{grid-template-columns:1fr}
+  .kitap img{width:160px}
+  .kitap-eylem .btn{flex:1 1 100%}
+}

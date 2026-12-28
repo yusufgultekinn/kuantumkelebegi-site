@@ -63,6 +63,7 @@ export const DEFAULT_SITE = {
    }
   ]
  },
+ "books": {"title": "Kitaplarım", "intro": "Öykülerimin yer aldığı kitaplar. İmzalı kopya için Shopier'den, diğer seçenekler için Kitapyurdu'ndan sipariş verebilirsin.", "items": [{"title": "Kardelen Direnci", "cover": "https://img.kitapyurdu.com/v1/getImage/fn:12191141/wi:500/wh:08adfda82", "detail": "Kolektif, editör Kemal Oruç. Kitapyurdu Doğrudan Yayıncılık, 2026, 214 sayfa", "text": "TİDA'da yazarlık eğitimini tamamlayan yazarların, on haftalık Kitap Yazma Atölyesi'nde yazdığı öykülerden oluşan bir seçki. Adını, kışın en sert anında toprağı delip yükselen kardelenlerden alıyor.", "buyUrl": "https://www.shopier.com/44103832", "storeUrl": "https://www.kitapyurdu.com/kitap/kardelen-direnci/748476.html"}, {"title": "Baharda Umut Var", "cover": "https://img.kitapyurdu.com/v1/getImage/fn:12209377/mh:1000/wh:325f3fe80", "detail": "Kolektif, editör Kemal Oruç. Kitapyurdu Doğrudan Yayıncılık, 2026, 144 sayfa", "text": "TİDA İleri Seviye Yaratıcı Yazarlık Atölyesi'ni tamamlayan yazarların, hayatın içinden gelen hikâyeleri kolektif bir bakışla öyküleştirdiği bir kitap.", "buyUrl": "https://www.shopier.com/52394957", "storeUrl": "https://www.kitapyurdu.com/kitap/baharda-umut-var/751183.html"}]},
  "club": {
   "title": "Kitap kulübü",
   "paragraphs": [

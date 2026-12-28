@@ -59,7 +59,7 @@ const header = () => `<header>
         <li><a href="/#hakkimda">Hakkımda</a></li>
         <li><a href="/#hizmetler">Hizmetler</a></li>
         <li><a href="/yazilar/">Yazılar</a></li>
-        <li><a href="/#kitap-kulubu">Kitap Kulübü</a></li>
+        <li><a href="/#kitaplarim">Kitaplarım</a></li>
         <li><a href="/#iletisim">İletişim</a></li>
       </ul>
     </nav>
@@ -125,7 +125,7 @@ const ADIM_IKON = [
 ];
 
 export function renderHome(site, posts) {
-  const h = site.hero || {}, a = site.about || {}, j = site.journey || {}, sv = site.services || {}, cl = site.club || {};
+  const bk = site.books || {}, h = site.hero || {}, a = site.about || {}, j = site.journey || {}, sv = site.services || {}, cl = site.club || {};
   const meetings = (cl.meetings || []).filter((m) => m.book || m.text);
   return head({ title: "Kuantum Kelebeği · Müzeyyen Serap Dayı", desc: h.text, url: "/", image: h.photo }) + header() + `
 <main>
@@ -192,6 +192,27 @@ export function renderHome(site, posts) {
       <ul class="yazi-listesi">
 ${posts.slice(0, 3).map(kart).join("\n")}
       </ul>
+    </div>
+  </section>
+
+  <section class="kitaplar" id="kitaplarim">
+    <div class="wrap">
+      <h2>${esc(bk.title)}</h2>
+      ${bk.intro ? `<p class="giris">${esc(bk.intro)}</p>` : ""}
+      <div class="kitap-listesi">
+        ${(bk.items || []).filter((b) => b.title).map((b) => `<article class="kitap">
+          ${b.cover ? `<img src="${esc(b.cover)}" alt="${esc(b.title)} kitap kapağı" loading="lazy">` : ""}
+          <div>
+            <h3>${esc(b.title)}</h3>
+            ${b.detail ? `<p class="detay">${esc(b.detail)}</p>` : ""}
+            ${b.text ? `<p>${esc(b.text)}</p>` : ""}
+            <div class="kitap-eylem">
+              ${b.buyUrl ? `<a class="btn btn-dolu" href="${esc(b.buyUrl)}" target="_blank" rel="noopener">İmzalı satın al</a>` : ""}
+              ${b.storeUrl ? `<a class="btn btn-bos" href="${esc(b.storeUrl)}" target="_blank" rel="noopener">Kitapyurdu'nda incele</a>` : ""}
+            </div>
+          </div>
+        </article>`).join("\n        ")}
+      </div>
     </div>
   </section>
 
