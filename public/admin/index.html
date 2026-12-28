@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Yönetim Paneli · Kuantum Kelebeği</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--murdum:#4A2350;--gece:#2B1530;--sis:#F1EBF3;--orkide:#B56BA8;--tul:#E2D5E6;--kirmizi:#B3261E;--yesil:#1F7A4D}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Manrope",system-ui,sans-serif;font-size:18px;line-height:1.5;background:var(--sis);color:var(--gece)}
+  h1,h2,h3{font-family:"Cormorant",Georgia,serif;color:var(--murdum);line-height:1.1}
+  button,input,textarea,select{font:inherit}
+  :focus-visible{outline:3px solid var(--orkide);outline-offset:2px}
+  .gizli{display:none!important}
+
+  /* Giriş */
+  .giris{min-height:100vh;display:grid;place-items:center;padding:24px}
+  .giris form{width:100%;max-width:420px;background:#fff;padding:40px 32px;border-radius:24px;border:1px solid var(--tul)}
+  .giris img{width:64px;margin-bottom:16px}
+  .giris h1{font-size:40px}
+  .giris p.alt{margin-top:6px;color:#5a4560}
+
+  label{display:block;font-weight:700;font-size:16px;margin-top:20px;color:var(--murdum)}
+  label small{display:block;font-weight:400;color:#6b5670;font-size:15px;margin-top:2px}
+  input[type=text],input[type=password],input[type=date],input[type=url],input[type=email],input[type=tel],textarea{display:block;width:100%;margin-top:8px;padding:14px 16px;border:1.5px solid var(--tul);border-radius:12px;background:#fff;color:var(--gece);font-size:18px}
+  input:focus,textarea:focus{border-color:var(--orkide);outline:none}
+  textarea{min-height:120px;resize:vertical;line-height:1.6}
+  textarea.uzun{min-height:320px}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;border:2px solid var(--murdum);background:var(--murdum);color:#fff;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none}
+  .btn:hover{background:var(--gece)}
+  .btn.bos{background:#fff;color:var(--murdum)}
+  .btn.bos:hover{background:var(--sis)}
+  .btn.sil{background:#fff;color:var(--kirmizi);border-color:var(--kirmizi)}
+  .btn.kucuk{min-height:40px;padding:0 16px;font-size:15px}
+  .tam{width:100%;margin-top:28px}
+  .hata{margin-top:16px;color:var(--kirmizi);font-weight:700}
+
+  /* Panel */
+  header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--tul)}
+  .ust{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .ust .marka{display:flex;align-items:center;gap:10px;font-family:"Cormorant",serif;font-weight:700;font-size:24px;color:var(--murdum);margin-right:auto}
+  .ust .marka img{width:40px}
+  .sekmeler{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto}
+  .sekmeler button{border:none;background:none;padding:14px 16px;font-weight:700;font-size:17px;color:#6b5670;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+  .sekmeler button[aria-selected=true]{color:var(--murdum);border-bottom-color:var(--orkide)}
+  main{max-width:1100px;margin:0 auto;padding:32px 20px 120px}
+  .baslik{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .baslik h2{font-size:44px}
+  .aciklama{margin-top:8px;color:#5a4560;max-width:40em}
+  .kart{background:#fff;border:1px solid var(--tul);border-radius:20px;padding:24px 28px;margin-top:24px}
+  .kart h3{font-size:30px}
+  .ikili{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+
+  .yazilar{list-style:none;margin-top:24px;background:#fff;border:1px solid var(--tul);border-radius:20px;overflow:hidden}
+  .yazilar li{display:flex;align-items:center;gap:16px;padding:18px 24px;border-top:1px solid var(--tul)}
+  .yazilar li:first-child{border-top:none}
+  .yazilar .bilgi{flex:1;min-width:0}
+  .yazilar b{display:block;font-size:19px;color:var(--murdum)}
+  .yazilar small{color:#6b5670}
+
+  .grup{border:1.5px dashed var(--tul);border-radius:16px;padding:8px 20px 20px;margin-top:16px;position:relative}
+  .grup .kaldir{position:absolute;top:12px;right:12px}
+
+  .gorsel{display:flex;align-items:center;gap:16px;margin-top:10px;flex-wrap:wrap}
+  .gorsel img{width:96px;height:96px;object-fit:cover;border-radius:12px;background:var(--sis);border:1px solid var(--tul)}
+
+  .kaydet-bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--tul);padding:12px 20px;z-index:6}
+  .kaydet-bar .ic{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:flex-end;gap:16px}
+  .kaydet-bar span{color:#6b5670;margin-right:auto}
+  .toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:var(--yesil);color:#fff;font-weight:700;padding:14px 22px;border-radius:999px;z-index:10}
+  .toast.kotu{background:var(--kirmizi)}
+
+  @media (max-width:700px){
+    .ikili{grid-template-columns:1fr}
+    .baslik h2{font-size:36px}
+    .kart{padding:20px}
+    .yazilar li{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<!-- GİRİŞ -->
+<section class="giris" id="girisEkrani">
+  <form id="girisForm">
+    <img src="/assets/favicon.png" alt="">
+    <h1>Yönetim paneli</h1>
+    <p class="alt">Kuantum Kelebeği sitesini buradan güncelleyebilirsin.</p>
+    <label for="kAdi">Kullanıcı adı</label>
+    <input type="text" id="kAdi" autocomplete="username" required autocapitalize="none">
+    <label for="sifre">Şifre</label>
+    <input type="password" id="sifre" autocomplete="current-password" required>
+    <button class="btn tam" type="submit">Giriş yap</button>
+    <p class="hata" id="girisHata" role="alert"></p>
+  </form>
+</section>
+
+<!-- PANEL -->
+<div id="panel" class="gizli">
+  <header>
+    <div class="ust">
+      <span class="marka"><img src="/assets/favicon.png" alt="">Kuantum Kelebeği</span>
+      <a class="btn bos kucuk" href="/" target="_blank" rel="noopener">Siteyi görüntüle</a>
+      <button class="btn bos kucuk" id="cikis">Çıkış yap</button>
+    </div>
+    <nav class="sekmeler" role="tablist">
+      <button role="tab" data-sekme="yazilar" aria-selected="true">Yazılar</button>
+      <button role="tab" data-sekme="kulup" aria-selected="false">Kitap kulübü</button>
+      <button role="tab" data-sekme="metinler" aria-selected="false">Sayfa metinleri</button>
+      <button role="tab" data-sekme="iletisim" aria-selected="false">İletişim bilgileri</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Yazılar listesi -->
+    <section data-bolum="yazilar">
+      <div class="baslik">
+        <h2>Yazılar</h2>
+        <button class="btn" id="yeniYazi">Yeni yazı ekle</button>
+      </div>
+      <p class="aciklama">Sitedeki blog yazıları. En yeni tarihli yazı en üstte ve ana sayfada görünür.</p>
+      <ul class="yazilar" id="yaziListesi"></ul>
+    </section>
+
+    <!-- Yazı düzenleme -->
+    <section data-bolum="yazi" class="gizli">
+      <button class="btn bos kucuk" id="listeyeDon">Yazılara dön</button>
+      <div class="kart">
+        <h3 id="yaziBaslik">Yeni yazı</h3>
+        <label for="yTitle">Başlık</label>
+        <input type="text" id="yTitle" maxlength="200">
+        <label for="yDate">Tarih</label>
+        <input type="date" id="yDate">
+        <label for="yBody">Yazı metni <small>Paragrafları bir satır boşluk bırakarak ayır. İlk paragraf yazının girişi olarak büyük ve italik görünür.</small></label>
+        <textarea id="yBody" class="uzun"></textarea>
+        <label for="yQuestion">Kendine sor <small>Yazının sonunda kutu içinde görünen soru. Boş bırakabilirsin.</small></label>
+        <input type="text" id="yQuestion" maxlength="500">
+        <label>Kapak görseli <small>İsteğe bağlı. Yazının başlığının altında görünür.</small></label>
+        <div class="gorsel">
+          <img id="yImageOn" alt="" class="gizli">
+          <input type="file" id="yImageDosya" accept="image/jpeg,image/png,image/webp">
+          <button class="btn bos kucuk gizli" id="yImageKaldir" type="button">Görseli kaldır</button>
+        </div>
+        <label for="ySource">Instagram linki <small>Yazı önce Instagram'da paylaşıldıysa linkini ekle. Boş bırakabilirsin.</small></label>
+        <input type="url" id="ySource" placeholder="https://www.instagram.com/p/...">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px">
+          <button class="btn" id="yaziKaydet">Yazıyı kaydet ve yayınla</button>
+          <button class="btn sil" id="yaziSil">Yazıyı sil</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kitap kulübü -->
+    <section data-bolum="kulup" class="gizli">
+      <div class="baslik"><h2>Kitap kulübü</h2></div>
+      <p class="aciklama">Ana sayfadaki kitap kulübü bölümü. Yeni bir buluşma olunca en üste ekle, eskileri silebilirsin.</p>
+      <div class="kart">
+        <label for="clTitle">Bölüm başlığı</label>
+        <input type="text" data-yol="club.title" id="clTitle">
+        <label for="clPar">Açıklama <small>Paragrafları bir satır boşlukla ayır.</small></label>
+        <textarea data-yol="club.paragraphs" data-tur="paragraf" id="clPar"></textarea>
+        <label for="clWa">WhatsApp grup linki</label>
+        <input type="url" data-yol="club.whatsapp" id="clWa">
+      </div>
+      <div class="kart">
+        <div class="baslik"><h3>Buluşmalar</h3><button class="btn kucuk" id="bulusmaEkle" type="button">Buluşma ekle</button></div>
+        <div id="bulusmalar"></div>
+      </div>
+    </section>
+
+    <!-- Sayfa metinleri -->
+    <section data-bolum="metinler" class="gizli">
+      <div class="baslik"><h2>Sayfa metinleri</h2></div>
+      <p class="aciklama">Ana sayfadaki başlıklar, yazılar ve fotoğraf.</p>
+      <div class="kart">
+        <h3>Giriş bölümü</h3>
+        <label>Ana başlık<input type="text" data-yol="hero.title"></label>
+        <label>Alt metin<textarea data-yol="hero.text"></textarea></label>
+        <label>Fotoğraf altındaki isim<input type="text" data-yol="hero.name"></label>
+        <label>Fotoğraf <small>Dikey bir portre en iyi sonucu verir.</small></label>
+        <div class="gorsel">
+          <img id="heroFotoOn" alt="">
+          <input type="file" id="heroFotoDosya" accept="image/jpeg,image/png,image/webp">
+        </div>
+      </div>
+      <div class="kart">
+        <h3>Hakkımda</h3>
+        <label>Başlık<input type="text" data-yol="about.title"></label>
+        <label>Metin <small>Paragrafları bir satır boşlukla ayır.</small><textarea data-yol="about.paragraphs" data-tur="paragraf"></textarea></label>
+        <label>Unvanlar <small>Her satıra bir unvan.</small><textarea data-yol="about.badges" data-tur="satir"></textarea></label>
+      </div>
+      <div class="kart">
+        <h3>Yolculuk adımları</h3>
+        <label>Başlık<input type="text" data-yol="journey.title"></label>
+        <div class="ikili">
+          <label>1. adım<input type="text" data-yol="journey.steps.0.title"></label>
+          <label>Açıklama<input type="text" data-yol="journey.steps.0.text"></label>
+          <label>2. adım<input type="text" data-yol="journey.steps.1.title"></label>
+          <label>Açıklama<input type="text" data-yol="journey.steps.1.text"></label>
+          <label>3. adım<input type="text" data-yol="journey.steps.2.title"></label>
+          <label>Açıklama<input type="text" data-yol="journey.steps.2.text"></label>
+        </div>
+      </div>
+      <div class="kart">
+        <div class="baslik"><h3>Hizmetler</h3><button class="btn kucuk" id="hizmetEkle" type="button">Hizmet ekle</button></div>
+        <label>Bölüm başlığı<input type="text" data-yol="services.title"></label>
+        <div id="hizmetler"></div>
+      </div>
+      <div class="kart">
+        <h3>Alıntı ve iletişim bölümü</h3>
+        <label>Ortadaki büyük alıntı<textarea data-yol="quote"></textarea></label>
+        <label>İletişim başlığı<input type="text" data-yol="contactSection.title"></label>
+        <label>İletişim metni<textarea data-yol="contactSection.text"></textarea></label>
+      </div>
+    </section>
+
+    <!-- İletişim -->
+    <section data-bolum="iletisim" class="gizli">
+      <div class="baslik"><h2>İletişim bilgileri</h2></div>
+      <p class="aciklama">Sitenin sonundaki iletişim butonları. Boş bıraktığın kanal sitede görünmez.</p>
+      <div class="kart">
+        <label>WhatsApp numarası <small>Örnek: 0532 123 45 67. Doluysa "WhatsApp'tan yaz" butonu çıkar.</small><input type="tel" data-yol="contact.whatsapp"></label>
+        <label>Telefon <small>Doluysa "Telefonla ara" butonu çıkar.</small><input type="tel" data-yol="contact.phone"></label>
+        <label>E-posta<input type="email" data-yol="contact.email"></label>
+        <div class="ikili">
+          <label>Instagram linki<input type="url" data-yol="contact.instagram"></label>
+          <label>Instagram kullanıcı adı<input type="text" data-yol="contact.instagramHandle"></label>
+        </div>
+        <label>LinkedIn linki<input type="url" data-yol="contact.linkedin"></label>
+      </div>
+    </section>
+  </main>
+
+  <div class="kaydet-bar gizli" id="kaydetBar">
+    <div class="ic">
+      <span>Değişiklikler kaydedilene kadar sitede görünmez.</span>
+      <button class="btn" id="siteKaydet">Değişiklikleri kaydet</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+let SITE = null, POSTS = [], aktifYazi = -1, yaziGorsel = "";
+
+function toast(msj, kotu) {
+  const t = document.createElement("div");
+  t.className = "toast" + (kotu ? " kotu" : ""); t.textContent = msj; t.setAttribute("role", "status");
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+}
+async function istek(yol, opts = {}) {
+  const r = await fetch(yol, { credentials: "same-origin", ...opts });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && yol !== "/api/login") { girisGoster(); throw new Error(d.hata || "Oturum kapandı"); }
+  if (!r.ok) throw new Error(d.hata || "Bir hata oluştu.");
+  return d;
+}
+const jsonIstek = (yol, method, body) => istek(yol, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+
+// ---------- Giriş
+function girisGoster() { $("#girisEkrani").classList.remove("gizli"); $("#panel").classList.add("gizli"); }
+$("#girisForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("#girisHata").textContent = "";
+  try {
+    await jsonIstek("/api/login", "POST", { user: $("#kAdi").value, password: $("#sifre").value });
+    $("#sifre").value = ""; await yukle();
+  } catch (err) { $("#girisHata").textContent = err.message; }
+});
+$("#cikis").addEventListener("click", async () => { await fetch("/api/logout", { method: "POST" }); girisGoster(); });
+
+async function yukle() {
+  [SITE, POSTS] = await Promise.all([istek("/api/site"), istek("/api/posts")]);
+  $("#girisEkrani").classList.add("gizli"); $("#panel").classList.remove("gizli");
+  formDoldur(); yaziListesi(); sekme("yazilar");
+}
+
+// ---------- Sekmeler
+function sekme(ad) {
+  $$("[data-sekme]").forEach((b) => b.setAttribute("aria-selected", b.dataset.sekme === ad));
+  $$("[data-bolum]").forEach((s) => s.classList.toggle("gizli", s.dataset.bolum !== ad));
+  $("#kaydetBar").classList.toggle("gizli", !["kulup", "metinler", "iletisim"].includes(ad));
+  window.scrollTo(0, 0);
+}
+$$("[data-sekme]").forEach((b) => b.addEventListener("click", () => sekme(b.dataset.sekme)));
+
+// ---------- Site alanları
+const al = (o, yol) => yol.split(".").reduce((a, k) => (a == null ? a : a[k]), o);
+function koy(o, yol, v) {
+  const k = yol.split("."); let a = o;
+  k.slice(0, -1).forEach((p, i) => { if (a[p] == null) a[p] = /^\d+$/.test(k[i + 1]) ? [] : {}; a = a[p]; });
+  a[k.at(-1)] = v;
+}
+const paragraflar = (t) => t.split(/\n\s*\n/).map((x) => x.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean);
+const satirlar = (t) => t.split("\n").map((x) => x.trim()).filter(Boolean);
+
+function formDoldur() {
+  $$("[data-yol]").forEach((el) => {
+    const v = al(SITE, el.dataset.yol);
+    el.value = Array.isArray(v) ? v.join(el.dataset.tur === "satir" ? "\n" : "\n\n") : v ?? "";
+  });
+  $("#heroFotoOn").src = SITE.hero?.photo || "";
+  hizmetCiz(); bulusmaCiz();
+}
+function formTopla() {
+  $$("[data-yol]").forEach((el) => {
+    const t = el.dataset.tur;
+    koy(SITE, el.dataset.yol, t === "paragraf" ? paragraflar(el.value) : t === "satir" ? satirlar(el.value) : el.value.trim());
+  });
+  SITE.services.items = $$("#hizmetler .grup").map((g) => ({ title: $("[name=t]", g).value.trim(), text: $("[name=x]", g).value.trim() })).filter((x) => x.title);
+  SITE.club.meetings = $$("#bulusmalar .grup").map((g) => ({ label: $("[name=l]", g).value.trim(), book: $("[name=b]", g).value.trim(), text: $("[name=x]", g).value.trim(), detail: $("[name=d]", g).value.trim() })).filter((x) => x.book || x.text);
+}
+
+function grupKaldirBagla(g) { $(".kaldir", g).addEventListener("click", () => { if (confirm("Bu satırı kaldırmak istiyor musun?")) g.remove(); }); }
+function hizmetCiz() {
+  const k = $("#hizmetler"); k.innerHTML = "";
+  (SITE.services?.items || []).forEach(hizmetEkle);
+}
+function hizmetEkle(h = {}) {
+  const g = document.createElement("div"); g.className = "grup";
+  g.innerHTML = `<button class="btn sil kucuk kaldir" type="button">Kaldır</button>
+    <label>Hizmet adı<input type="text" name="t"></label>
+    <label>Açıklama<textarea name="x"></textarea></label>`;
+  $("[name=t]", g).value = h.title || ""; $("[name=x]", g).value = h.text || "";
+  grupKaldirBagla(g); $("#hizmetler").appendChild(g);
+}
+$("#hizmetEkle").addEventListener("click", () => hizmetEkle());
+
+function bulusmaCiz() { $("#bulusmalar").innerHTML = ""; (SITE.club?.meetings || []).forEach((m) => bulusmaEkle(m)); }
+function bulusmaEkle(m = { label: "Sıradaki buluşmamız" }, basa) {
+  const g = document.createElement("div"); g.className = "grup";
+  g.innerHTML = `<button class="btn sil kucuk kaldir" type="button">Kaldır</button>
+    <label>Etiket <small>Örnek: "Sıradaki buluşmamız" ya da "Son buluşmamız"</small><input type="text" name="l"></label>
+    <label>Kitap adı<input type="text" name="b"></label>
+    <label>Açıklama <small>Konuk yazar, konu vb.</small><textarea name="x"></textarea></label>
+    <label>Tarih ve yer <small>Örnek: 15 Ocak 2027, 21.30, Zoom üzerinden</small><input type="text" name="d"></label>`;
+  $("[name=l]", g).value = m.label || ""; $("[name=b]", g).value = m.book || ""; $("[name=x]", g).value = m.text || ""; $("[name=d]", g).value = m.detail || "";
+  grupKaldirBagla(g);
+  basa ? $("#bulusmalar").prepend(g) : $("#bulusmalar").appendChild(g);
+}
+$("#bulusmaEkle").addEventListener("click", () => bulusmaEkle(undefined, true));
+
+async function gorselYukle(dosya) {
+  const fd = new FormData(); fd.append("file", dosya);
+  const d = await istek("/api/media", { method: "POST", body: fd });
+  return d.url;
+}
+$("#heroFotoDosya").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const url = await gorselYukle(f); SITE.hero.photo = url; $("#heroFotoOn").src = url; toast("Fotoğraf yüklendi. Kaydetmeyi unutma."); }
+  catch (err) { toast(err.message, true); }
+  e.target.value = "";
+});
+
+$("#siteKaydet").addEventListener("click", async () => {
+  formTopla();
+  try { await jsonIstek("/api/site", "PUT", SITE); toast("Kaydedildi, sitede yayında."); }
+  catch (err) { toast(err.message, true); }
+});
+
+// ---------- Yazılar
+const AY = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const trTarih = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ""); return m ? `${+m[3]} ${AY[m[2] - 1]} ${m[1]}` : d; };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function yaziListesi() {
+  POSTS.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  $("#yaziListesi").innerHTML = POSTS.length ? POSTS.map((p, i) => `<li>
+      <div class="bilgi"><b>${esc(p.title)}</b><small>${trTarih(p.date)}</small></div>
+      <a class="btn bos kucuk" href="/yazilar/${encodeURIComponent(p.slug)}/" target="_blank" rel="noopener">Görüntüle</a>
+      <button class="btn kucuk" data-duzenle="${i}">Düzenle</button>
+    </li>`).join("") : `<li>Henüz yazı yok. "Yeni yazı ekle" ile başla.</li>`;
+  $$("[data-duzenle]").forEach((b) => b.addEventListener("click", () => yaziAc(+b.dataset.duzenle)));
+}
+function yaziAc(i) {
+  aktifYazi = i;
+  const p = i >= 0 ? POSTS[i] : { date: new Date().toISOString().slice(0, 10), paragraphs: [] };
+  $("#yaziBaslik").textContent = i >= 0 ? "Yazıyı düzenle" : "Yeni yazı";
+  $("#yTitle").value = p.title || ""; $("#yDate").value = p.date || "";
+  $("#yBody").value = (p.paragraphs || []).join("\n\n");
+  $("#yQuestion").value = p.question || ""; $("#ySource").value = p.source || "";
+  yaziGorsel = p.image || ""; gorselOnizle();
+  $("#yaziSil").classList.toggle("gizli", i < 0);
+  $$("[data-bolum]").forEach((s) => s.classList.toggle("gizli", s.dataset.bolum !== "yazi"));
+  window.scrollTo(0, 0); $("#yTitle").focus();
+}
+function gorselOnizle() {
+  $("#yImageOn").classList.toggle("gizli", !yaziGorsel); $("#yImageOn").src = yaziGorsel || "";
+  $("#yImageKaldir").classList.toggle("gizli", !yaziGorsel);
+}
+$("#yImageDosya").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { yaziGorsel = await gorselYukle(f); gorselOnizle(); toast("Görsel yüklendi."); } catch (err) { toast(err.message, true); }
+  e.target.value = "";
+});
+$("#yImageKaldir").addEventListener("click", () => { yaziGorsel = ""; gorselOnizle(); });
+$("#yeniYazi").addEventListener("click", () => yaziAc(-1));
+$("#listeyeDon").addEventListener("click", () => sekme("yazilar"));
+
+async function yazilariKaydet(msj) {
+  const d = await jsonIstek("/api/posts", "PUT", POSTS);
+  POSTS = d.posts; yaziListesi(); sekme("yazilar"); toast(msj);
+}
+$("#yaziKaydet").addEventListener("click", async () => {
+  const title = $("#yTitle").value.trim();
+  if (!title) { toast("Başlık boş olamaz.", true); $("#yTitle").focus(); return; }
+  const eski = aktifYazi >= 0 ? POSTS[aktifYazi] : null;
+  const p = { slug: eski ? eski.slug : "", title, date: $("#yDate").value, paragraphs: paragraflar($("#yBody").value),
+    question: $("#yQuestion").value.trim(), source: $("#ySource").value.trim(), image: yaziGorsel };
+  if (!p.paragraphs.length) { toast("Yazı metni boş olamaz.", true); $("#yBody").focus(); return; }
+  const yedek = [...POSTS];
+  if (eski) POSTS[aktifYazi] = p; else POSTS.unshift(p);
+  try { await yazilariKaydet("Yazı kaydedildi, sitede yayında."); } catch (err) { POSTS = yedek; toast(err.message, true); }
+});
+$("#yaziSil").addEventListener("click", async () => {
+  if (aktifYazi < 0 || !confirm(`"${POSTS[aktifYazi].title}" yazısı siteden kalıcı olarak silinsin mi?`)) return;
+  const yedek = [...POSTS]; POSTS.splice(aktifYazi, 1);
+  try { await yazilariKaydet("Yazı silindi."); } catch (err) { POSTS = yedek; toast(err.message, true); }
+});
+
+// ---------- Başlangıç
+istek("/api/me").then(yukle).catch(() => girisGoster());
+</script>
+</body>
+</html>
